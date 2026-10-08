@@ -23,7 +23,7 @@ routes:
     fallback: []
 
 model_benchmark:   # SOP-13 — refresh monthly via benchmark automation
-  last_run: null
+  last_run: "2026-10-08"
   next_run: "2026-11-01"
   standard_tasks: [strategy, creative, production]
   metrics: [quality_score, latency, cost, human_revision_rate]

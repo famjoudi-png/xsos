@@ -12,7 +12,8 @@ from runtime import chat
 BENCH = os.path.join(HERE, "..", "benchmarks")
 CFG = os.path.join(HERE, "..", "configs", "runtime-router.yaml")
 
-MODELS = ["nvidia/nemotron-3-ultra-550b-a55b", "1xai/claude-sonnet-4-6", "ollama/hermes3:3b"]
+MODELS = ["nvidia/nemotron-3.5-lightning-30b-a3b", "nvidia/nemotron-3-ultra-550b-a55b", "ollama/hermes3:3b"]
+# 1xai حذف شد — بدون API key (HTTP 401). تا ست‌شدن کلید، در benchmark شرکت نمی‌کند.
 
 TASKS = {
     "strategy": {
