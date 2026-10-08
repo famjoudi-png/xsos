@@ -1,0 +1,140 @@
+{
+  "name": "X Studio - Auto Knowledge Capture",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "wf4-n1",
+      "name": "Poll CRM status changes",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Find projects newly marked Completed\nconst fs = require('fs');\nlet crm = {projects: []};\ntry { crm = JSON.parse(fs.readFileSync('/data/x-studio-os/crm/projects.json','utf8')); } catch(e) {}\nlet captured = [];\ntry { captured = JSON.parse(fs.readFileSync('/data/x-studio-os/knowledge/captured.json','utf8')); } catch(e) {}\nconst done = (crm.projects||[]).filter(p => p.status === 'Completed' && !captured.includes(p.id));\nreturn done.map(p => ({json: p}));"
+      },
+      "id": "wf4-n2",
+      "name": "Find new Completed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18789/api/skill/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({skill: 'knowledge-capture', input: $json}) }}",
+        "options": {
+          "timeout": 60000
+        }
+      },
+      "id": "wf4-n3",
+      "name": "Run knowledge-capture",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf4-n4",
+      "name": "Save to Knowledge Core",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf4-n5",
+      "name": "Notify Knowledge Manager",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Poll CRM status changes": {
+      "main": [
+        [
+          {
+            "node": "Find new Completed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find new Completed": {
+      "main": [
+        [
+          {
+            "node": "Run knowledge-capture",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run knowledge-capture": {
+      "main": [
+        [
+          {
+            "node": "Save to Knowledge Core",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save to Knowledge Core": {
+      "main": [
+        [
+          {
+            "node": "Notify Knowledge Manager",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "xstudio-antigravity"
+  },
+  "tags": [
+    "x-studio",
+    "phase-1",
+    "knowledge-capture"
+  ]
+}

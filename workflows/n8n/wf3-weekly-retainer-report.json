@@ -1,0 +1,140 @@
+{
+  "name": "X Studio - Weekly Retainer Report",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "weeks",
+              "weeksInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "wf3-n1",
+      "name": "Schedule weekly (Saturday)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Gather week's data from x-studio-os shared volume\nconst fs = require('fs');\nlet crm = {leads: []}, knowledge = [];\ntry { crm = JSON.parse(fs.readFileSync('/data/x-studio-os/crm/leads.json','utf8')); } catch(e) {}\ntry { knowledge = JSON.parse(fs.readFileSync('/data/x-studio-os/knowledge/index.json','utf8')); } catch(e) {}\nreturn [{json: {week: new Date().toISOString().slice(0,10), leads: (crm.leads||[]).length, knowledge_packages: knowledge.length}}];"
+      },
+      "id": "wf3-n2",
+      "name": "Gather week data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18789/api/skill/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({skill: 'brief-generator', mode: 'retainer-report', input: $json}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "wf3-n3",
+      "name": "Generate report summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf3-n4",
+      "name": "Email to client + team",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf3-n5",
+      "name": "Save to Knowledge Core",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule weekly (Saturday)": {
+      "main": [
+        [
+          {
+            "node": "Gather week data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gather week data": {
+      "main": [
+        [
+          {
+            "node": "Generate report summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate report summary": {
+      "main": [
+        [
+          {
+            "node": "Email to client + team",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email to client + team": {
+      "main": [
+        [
+          {
+            "node": "Save to Knowledge Core",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "xstudio-antigravity"
+  },
+  "tags": [
+    "x-studio",
+    "phase-2",
+    "retainer-report"
+  ]
+}

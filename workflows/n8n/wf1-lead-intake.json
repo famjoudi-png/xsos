@@ -1,0 +1,223 @@
+{
+  "name": "X Studio - Lead Intake (Website Form)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "xstudio-lead",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "id": "wf1-n1",
+      "name": "Webhook Lead",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const d = $input.first().json.body || $input.first().json;\nconst id = 'LEAD-' + new Date().toISOString().slice(0,10).replace(/-/g,'') + '-' + Math.random().toString(36).slice(2,6).toUpperCase();\nreturn [{json: {execution_id: 'EX-' + Date.now(), lead_id: id, name: d.name, contact: d.contact, description: d.description, source: d.source || 'web', budget_hint: d.budget_hint || null, created_at: new Date().toISOString()}}];"
+      },
+      "id": "wf1-n2",
+      "name": "Create Lead ID",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18789/api/skill/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({skill: 'lead-qualify', input: $json}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "wf1-n3",
+      "name": "Call lead-qualify (OpenClaw)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "id": "c1",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "accepted",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "accepted"
+            },
+            {
+              "conditions": {
+                "id": "c2",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "need_more_info",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "need_more_info"
+            },
+            {
+              "conditions": {
+                "id": "c3",
+                "leftValue": "={{ $json.status }}",
+                "rightValue": "rejected",
+                "operator": {
+                  "type": "string",
+                  "operation": "equals"
+                }
+              },
+              "renameOutput": true,
+              "outputKey": "rejected"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "wf1-n4",
+      "name": "Route by status",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const s = $json.status || 'unknown';\nconst actions = {accepted: 'create project + welcome message + notify sales', need_more_info: 'request more info', rejected: 'polite rejection + archive'};\nreturn [{json: {lead_id: $json.lead_id, status: s, action: actions[s] || 'manual review', routed_at: new Date().toISOString()}}];"
+      },
+      "id": "wf1-n5",
+      "name": "Prepare action",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 3
+      },
+      "id": "wf1-n6",
+      "name": "Wait (rate-limit)",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1100,
+        0
+      ],
+      "webhookId": "wf1-wait"
+    }
+  ],
+  "connections": {
+    "Webhook Lead": {
+      "main": [
+        [
+          {
+            "node": "Create Lead ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Lead ID": {
+      "main": [
+        [
+          {
+            "node": "Call lead-qualify (OpenClaw)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call lead-qualify (OpenClaw)": {
+      "main": [
+        [
+          {
+            "node": "Route by status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Route by status": {
+      "main": [
+        [
+          {
+            "node": "Prepare action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare action",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare action": {
+      "main": [
+        [
+          {
+            "node": "Wait (rate-limit)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "errorWorkflow": null
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "xstudio-antigravity"
+  },
+  "tags": [
+    "x-studio",
+    "phase-1",
+    "lead-intake"
+  ]
+}

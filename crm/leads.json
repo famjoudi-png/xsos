@@ -1,0 +1,15 @@
+{
+  "leads": [
+    {
+      "lead_id": "LEAD-20261008-test-lea",
+      "name": "برند پوشاک آریا",
+      "contact": "aria@brand.ir",
+      "source": "telegram",
+      "created_at": "2026-10-08T21:30:00",
+      "qualification": "{\n  \"lead_id\": \"LEAD-20261008-test-lea\",\n  \"classification\": {\n    \"fit_score\": 0.9,\n    \"tier\": \"Tier 1 - Premium\",\n    \"reasoning\": \"High budget hint, clear monthly recurring need (8 posts/month), specific niche (women's fashion), and direct contact provided. Strong ICP match for X Studio's content production services.\"\n  },\n  \"next_action\": {\n    \"action\": \"schedule_call\",\n    \"details\": \"Proceed with scheduling a discovery call to discuss content strategy, brand voice, and production timelines.\"\n  },\n  \"notes\": \"Lead comes from Telegram channel. Budget indicated as 'high'. Immediate follow-up recommended.\"\n}",
+      "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+      "latency_s": 10.5,
+      "qualified_at": "2026-10-08T22:00:26"
+    }
+  ]
+}

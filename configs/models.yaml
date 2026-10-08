@@ -1,0 +1,32 @@
+# X Studio Runtime Access & Cost Matrix v1.0 (خروجی فاز ۰)
+providers:
+  nvidia:
+    api: openai-completions
+    base_url: https://integrate.api.nvidia.com/v1
+    models: [nvidia/nemotron-3-ultra-550b-a55b]
+    strengths: [reasoning, strategy, analysis]
+    cost: free (API key موجود)
+    access_paths: 2
+  1xai:
+    api: openai-completions
+    base_url: https://1xai.ir/v1
+    models: [claude-sonnet-4-6]
+    strengths: [creative, concept, evaluation]
+    cost: per-token (پروکسی)
+    access_paths: 0   # غیرفعال — بدون API key (HTTP 401؛ کلید در کانفیگ خالی است)
+    note: تا وقتی کلید ست نشود از router حذف شود
+  ollama:
+    api: ollama
+    base_url: http://127.0.0.1:11434
+    models: [hermes3:3b, kimi-k2.5:cloud]
+    strengths: [volume, sensitive, private, low-cost]
+    cost: free (محلی)
+    access_paths: 1
+  openclaw:
+    api: gateway
+    base_url: ws://127.0.0.1:18789
+    role: orchestration / persistent agents / skills / messaging
+    cost: free (محلی)
+
+# قاعده: هر Runtime حیاتی حداقل دو مسیر دسترسی داشته باشد (G0)
+# استثنا: ollama محلی — برای کارهای sensitive طبق D-11 fallback نداریم

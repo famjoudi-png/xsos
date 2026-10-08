@@ -1,0 +1,65 @@
+{
+  "name": "X Studio - Monthly Model Benchmark",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "months",
+              "monthsInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "wf5-n1",
+      "name": "Schedule monthly (1st)",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Run standard benchmark tasks against 3 runtimes via OpenClaw gateway\nconst r = await this.helpers.httpRequest({method: 'POST', url: 'http://127.0.0.1:18789/api/skill/run', body: {skill: 'model-benchmark', input: {tasks: ['strategy','creative','production']}}});\nreturn [{json: r}];"
+      },
+      "id": "wf5-n2",
+      "name": "Run benchmark",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule monthly (1st)": {
+      "main": [
+        [
+          {
+            "node": "Run benchmark",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "xstudio-antigravity"
+  },
+  "tags": [
+    "x-studio",
+    "phase-2",
+    "benchmark"
+  ]
+}

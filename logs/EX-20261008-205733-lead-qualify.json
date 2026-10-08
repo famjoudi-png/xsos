@@ -1,0 +1,12 @@
+{
+  "execution_id": "EX-20261008-205733-lead-qualify",
+  "skill": "lead-qualify",
+  "model": "ollama/hermes3:3b",
+  "latency_s": 13.1,
+  "usage": {
+    "prompt": 116,
+    "completion": 49
+  },
+  "ts": "2026-10-08T20:57:33",
+  "output_chars": 168
+}

@@ -1,0 +1,13 @@
+{
+  "execution_id": "EX-20261008-212352-lead-qualify",
+  "skill": "lead-qualify",
+  "model": "nvidia/nemotron-3.5-lightning-30b-a3b",
+  "latency_s": 24.0,
+  "usage": {
+    "prompt_tokens": 117,
+    "completion_tokens": 17,
+    "total_tokens": 134
+  },
+  "ts": "2026-10-08T21:23:52",
+  "output_chars": 25
+}

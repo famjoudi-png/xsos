@@ -1,0 +1,36 @@
+# X Studio Runtime Router (D-10) — v1.0
+# Adapted to actual providers in ~/.openclaw/openclaw.json (2026-10-08):
+#   nvidia  = NVIDIA Nemotron 3 Ultra (reasoning, 0-cost)
+#   1xai    = Claude Sonnet 4.6 via 1xai.ir proxy (creative)
+#   ollama  = local hermes3:3b (volume/sensitive, private) + kimi-k2.5:cloud
+# Rule: model-agnostic — swap providers here WITHOUT touching workflow logic.
+
+routes:
+  - task_type: strategy
+    preferred: nvidia/nemotron-3.5-lightning-30b-a3b   # verified 2026-10-08 (30s/call)
+    fallback: [ollama/hermes3:3b, nvidia/nemotron-3-ultra-550b-a55b]
+  - task_type: creative
+    preferred: nvidia/nemotron-3.5-lightning-30b-a3b   # 1xai غیرفعال (بدون API key — 401)
+    fallback: [ollama/hermes3:3b, nvidia/nemotron-3-ultra-550b-a55b]
+  - task_type: production
+    preferred: ollama/hermes3:3b
+    fallback: [nvidia/nemotron-3.5-lightning-30b-a3b]
+  - task_type: sensitive
+    preferred: ollama/hermes3:3b
+    fallback: []   # sensitive work stays local-only per D-11
+  - task_type: orchestration
+    preferred: openclaw-gateway
+    fallback: []
+
+model_benchmark:   # SOP-13 — refresh monthly via benchmark automation
+  last_run: null
+  next_run: "2026-11-01"
+  standard_tasks: [strategy, creative, production]
+  metrics: [quality_score, latency, cost, human_revision_rate]
+
+decision_fabric:   # X Decision Fabric — 5 first decisions (rule-based v0)
+  lead_type: [enterprise, smb, startup, agency, reject]
+  brief_type: [mood_film, ai_teaser, campaign, content_factory, brand_film, digital]
+  project_complexity: [low, medium, high, strategic]
+  concept_status: [drop, revise, develop, present, ready_for_production]
+  project_risk: [low, medium, high, critical]

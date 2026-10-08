@@ -1,0 +1,141 @@
+{
+  "name": "X Studio - Proposal Follow-up",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 24
+            }
+          ]
+        },
+        "triggerAtHour": 10
+      },
+      "id": "wf2-n1",
+      "name": "Schedule daily 10am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Filter proposals sent >=48h ago with no reply\n// Source: x-studio-os/crm/proposals.json (shared volume) or CRM API\nconst fs = require('fs');\nlet proposals = [];\ntry { proposals = JSON.parse(fs.readFileSync('/data/x-studio-os/crm/proposals.json', 'utf8')); } catch (e) { proposals = []; }\nconst now = Date.now();\nconst due = proposals.filter(p => p.status === 'sent' && (now - new Date(p.sent_at).getTime()) >= 48*3600*1000);\nreturn due.map(p => ({json: p}));"
+      },
+      "id": "wf2-n2",
+      "name": "Filter 48h no-reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://127.0.0.1:18789/api/skill/run",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({skill: 'brief-generator', mode: 'followup-message', input: $json}) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "wf2-n3",
+      "name": "Generate follow-up msg",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf2-n4",
+      "name": "Send via channel",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "wf2-n5",
+      "name": "Update CRM status",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        880,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule daily 10am": {
+      "main": [
+        [
+          {
+            "node": "Filter 48h no-reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter 48h no-reply": {
+      "main": [
+        [
+          {
+            "node": "Generate follow-up msg",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate follow-up msg": {
+      "main": [
+        [
+          {
+            "node": "Send via channel",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send via channel": {
+      "main": [
+        [
+          {
+            "node": "Update CRM status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "xstudio-antigravity"
+  },
+  "tags": [
+    "x-studio",
+    "phase-1",
+    "proposal-followup"
+  ]
+}
