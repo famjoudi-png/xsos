@@ -63,12 +63,15 @@ x-studio-os/
 
 | Skill | SOP | preferred | fallback |
 |-------|-----|-----------|----------|
-| lead-qualify | 01 | nvidia/nemotron-3-ultra | 1xai/claude-sonnet-4-6 |
-| brief-generator | 04 | nvidia/nemotron-3-ultra | ollama/hermes3:3b |
-| strategy-analysis | 06 | nvidia/nemotron-3-ultra | 1xai/claude-sonnet-4-6 |
-| concept-generator | 06 | 1xai/claude-sonnet-4-6 | nvidia/nemotron-3-ultra |
-| qa-checker | 09 | ollama/hermes3:3b | nvidia/nemotron-3-ultra |
-| knowledge-capture | 11 | ollama/hermes3:3b | nvidia/nemotron-3-ultra |
+| lead-qualify | 01 | nvidia/nemotron-3.5-lightning-30b | ollama/hermes3:3b |
+| brief-generator | 04 | nvidia/nemotron-3.5-lightning-30b | ollama/hermes3:3b |
+| strategy-analysis | 06 | nvidia/nemotron-3.5-lightning-30b | ollama/hermes3:3b |
+| concept-generator | 06 | nvidia/nemotron-3.5-lightning-30b | ollama/hermes3:3b |
+| qa-checker | 09 | ollama/hermes3:3b | nvidia/nemotron-3.5-lightning-30b |
+| knowledge-capture | 11 | ollama/hermes3:3b | nvidia/nemotron-3.5-lightning-30b |
+
+**نتیجه Benchmark اکتبر ۲۰۲۶ (SOP-13):** میانگین امتیاز — hermes3:3b: ۸۳ · Lightning-30b: ۷۹ · Ultra-550b: ۷۴.
+**نکته امنیتی کشف‌شده:** provider `1xai` بدون API key ثبت شده (HTTP 401) — تا ست‌شدن کلید از router حذف است.
 
 ## استفاده سریع
 
